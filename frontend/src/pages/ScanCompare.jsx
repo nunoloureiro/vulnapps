@@ -24,11 +24,14 @@ export default function ScanCompare() {
   // The report's name lives in the URL (?title=...&scans=...), so a named
   // comparison is shareable and bookmarkable with no server-side state.
   const title = searchParams.get('title') || '';
+  // ?winner=0 hides the winner highlight (column tint + trophy); shown by default.
+  const winner = searchParams.get('winner');
+  const showWinner = winner !== '0';
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const saveTitle = () => {
     setEditingTitle(false);
-    if (titleDraft.trim() !== title) navigate(compareQuery(titleDraft, scanIds), { replace: true });
+    if (titleDraft.trim() !== title) navigate(compareQuery(titleDraft, scanIds, winner), { replace: true });
   };
 
   useEffect(() => {
@@ -54,7 +57,7 @@ export default function ScanCompare() {
   };
 
   const doCompare = () => {
-    navigate(compareQuery(title, Array.from(selected).join(',')));
+    navigate(compareQuery(title, Array.from(selected).join(','), winner));
   };
 
   if (loading) return <p className="text-muted">Loading...</p>;
@@ -86,7 +89,7 @@ export default function ScanCompare() {
       {!comparison ? (
         <ScanSelector scans={available} selected={selected} onToggle={toggleScan} onCompare={doCompare} />
       ) : (
-        <ComparisonView data={comparison} appId={appId} breaks={groupBreaksAfter(scanIds)} />
+        <ComparisonView data={comparison} appId={appId} breaks={groupBreaksAfter(scanIds)} showWinner={showWinner} />
       )}
     </>
   );
@@ -206,7 +209,7 @@ function ScannerHeader({ s, isWinner }) {
   );
 }
 
-function ComparisonView({ data, appId, breaks = new Set() }) {
+function ComparisonView({ data, appId, breaks = new Set(), showWinner = true }) {
   const { scanners, matrix, fp_matrix, guards, label, chains } = data;
   const ALL_SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
   const [sevFilter, setSevFilter] = useState(new Set(ALL_SEVERITIES));
@@ -329,7 +332,7 @@ function ComparisonView({ data, appId, breaks = new Set() }) {
   const filteredVulnCount = filteredMatrix.length;
   const isFiltered = isSevFiltered;
 
-  const winnerIdx = isFiltered ? -1 : weightedScoreWinner(scanners.map(s => ({ metrics: s.metrics })));
+  const winnerIdx = (isFiltered || !showWinner) ? -1 : weightedScoreWinner(scanners.map(s => ({ metrics: s.metrics })));
 
   const pctColor = v => v >= 0.7 ? 'text-success' : v >= 0.4 ? 'text-warning' : 'text-error';
 

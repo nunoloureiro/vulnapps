@@ -11,3 +11,9 @@ test('title comes first and the scans list keeps its commas and gaps', () => {
   assert.equal(compareQuery('Only title', ''), '?title=Only%20title');
   assert.equal(compareQuery('', ''), '');
 });
+
+test('winner param is kept after scans when set', () => {
+  assert.equal(compareQuery('T', '1,,2', '0'), '?title=T&scans=1,,2&winner=0');
+  assert.equal(compareQuery('', '1,2', null), '?scans=1,2', 'absent winner stays absent');
+});
+
