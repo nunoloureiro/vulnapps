@@ -10,7 +10,7 @@ COPY frontend/ .
 RUN npm test && npm run build
 
 # Stage 2: Python backend + built frontend
-FROM python:3.12-slim
+FROM python:3.15.3-slim
 WORKDIR /app
 
 # Install Python dependencies (cached layer)
